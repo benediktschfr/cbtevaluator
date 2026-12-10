@@ -52,6 +52,14 @@ score_instruments(data, date = "date")   # scores in long format
 
 `score_instruments()` returns one row per measurement and scale (`row`, optional `id` and `date`, `instrument`, `scale`, `score`), which feeds straight into ggplot2, dplyr or a spreadsheet. Instruments that cannot be scored raise a warning instead of being skipped silently.
 
+### Evaluate a person's course in one step
+
+```r
+evaluate_data(data, "Muster, Max", out_dir = "auswertungen", date = "date")
+```
+
+Writes the data, the scores and one figure per instrument, for data from any source (a CSV export of another survey tool, for example). Dates have to be `Date` values or `YYYY-MM-DD` text. `evaluate_patient()` does the same after downloading from LimeSurvey.
+
 ### Custom plots from the scores
 
 ```r

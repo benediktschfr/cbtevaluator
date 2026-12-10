@@ -15,9 +15,9 @@ evaluate_patient(
 \arguments{
 \item{survey_id}{LimeSurvey survey ID of the patient.}
 
-\item{title}{Patient name, used as folder name.}
+\item{title}{Name of the person, used as folder name.}
 
-\item{out_dir}{Directory in which the patient folder is created.}
+\item{out_dir}{Directory in which the folder is created.}
 
 \item{plots}{Create figures (only with more than one measurement)?}
 
@@ -30,5 +30,6 @@ A list: `status` (`"ok"` or `"no_data"`), `folder`, `measurements`,
   `files`.
 }
 \description{
-Download, clean, score and plot one patient
+Downloads the completed responses of a LimeSurvey survey and hands them to
+[evaluate_data()].
 }

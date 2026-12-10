@@ -71,6 +71,7 @@ Score output is a long tibble, so scorers and plotters no longer share column-na
 - 2026-12-10: backend `R/backend.R` (`serve()`, methods `ping`, `instruments`, `check_file`, `score_file`) and frontend `inst/cli/` (`bin/cbt.js`, `src/backend.js`, `src/ui.js`) built and run end to end on a CSV. Found and fixed a `tibble()` shadowing bug in `detect_instruments()` (`missing` was wrong) via that run; regression test added. 48 R tests passing. The interactive menu prompts could not be exercised in a non-TTY shell, only the non-interactive commands were run.
 - **Blocked:** `LIM_URL`, `LIM_USER`, `LIM_PW` are not set in the agent's environment, so the API check with survey 366219 is pending. The user should set them in `~/.Renviron` (not in chat).
 - 2026-12-10: added 26 instruments for breadth (44 total) from web research, only those marked as found in sources. **Scoring not yet checked against manuals**; answer coding is the main risk (PSS-10, RSES, EAT-26, ASI-3). Not added: PDSS-SR (no German version confirmed), subscales of ASI-3 and DERS-16 (item assignment unverified), ISR total.
+- 2026-12-10: decided to stay with **one package, for use in the user's own practice** (no split into core and practice package). `evaluate_data()` separates evaluation from the LimeSurvey download.
 
 ## Frontend protocol (cli <-> R)
 

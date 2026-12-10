@@ -49,16 +49,13 @@ list_patients <- function() {
 
 #' Download, clean, score and plot one patient
 #'
-#' @param survey_id LimeSurvey survey ID of the patient.
-#' @param title Patient name, used as folder name.
-#' @param out_dir Directory in which the patient folder is created.
-#' @param plots Create figures (only with more than one measurement)?
-#' @param registry List of `cbt_instrument`.
+#' Downloads the completed responses of a LimeSurvey survey and hands them to
+#' [evaluate_data()].
 #'
-#' @return A list: `status` (`"ok"` or `"no_data"`), `folder`, `measurements`,
-#'   `instruments` (detection report), `unrecognised` (column prefixes no
-#'   instrument claimed), `summary` (last and previous value per scale) and
-#'   `files`.
+#' @param survey_id LimeSurvey survey ID of the patient.
+#' @inheritParams evaluate_data
+#'
+#' @inherit evaluate_data return
 #' @export
 evaluate_patient <- function(
   survey_id,
@@ -68,47 +65,20 @@ evaluate_patient <- function(
   registry = instrument_registry()
 ) {
   data <- .with_session(\() .export_clean(survey_id))
-  if (is.null(data) || nrow(data) == 0) {
-    return(list(status = "no_data", title = title, measurements = 0L))
-  }
-
-  detected <- detect_instruments(data, registry)
-  scores <- score_instruments(data, id = "id", date = "date", registry = registry)
-
-  folder <- file.path(out_dir, gsub("[<>:\"/\\\\|?*]", "_", title))
-  dir.create(file.path(folder, "01-rohdaten"), recursive = TRUE, showWarnings = FALSE)
-  dir.create(file.path(folder, "02-abbildungen"), showWarnings = FALSE)
-
-  files <- c(
-    file.path(folder, "01-rohdaten", "rohdaten.csv"),
-    file.path(folder, "01-rohdaten", "auswertung.csv")
-  )
-  readr::write_excel_csv2(data, files[[1]])
-  readr::write_excel_csv2(scores, files[[2]])
-
-  figures <- character()
-  if (plots && nrow(data) > 1 && nrow(scores) > 0) {
-    figures <- .save_plots(scores, registry, file.path(folder, "02-abbildungen"))
-  }
-
-  list(
-    status = "ok",
-    title = title,
-    folder = folder,
-    measurements = nrow(data),
-    instruments = .records(detected[detected$status != "absent", ]),
-    unrecognised = I(.unclaimed_prefixes(data, detected)),
-    summary = .summarise_scores(scores, registry),
-    files = I(c(files, figures))
+  evaluate_data(
+    data,
+    title,
+    out_dir = out_dir,
+    plots = plots,
+    registry = registry
   )
 }
 
 
 # Column prefixes that no instrument claimed (so the user knows what was skipped)
-.unclaimed_prefixes <- function(data, detected) {
+.unclaimed_prefixes <- function(data, detected, meta = c("id", "date")) {
   claimed <- unlist(lapply(detected$columns[detected$status != "absent"], \(a) a$column))
-  meta <- c("id", "date", "quota_exit")
-  rest <- setdiff(names(data), c(claimed, meta))
+  rest <- setdiff(names(data), c(claimed, meta, "quota_exit"))
   unique(sub("_?[0-9]+(_[0-9]+)?$", "", rest))
 }
 

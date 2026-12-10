@@ -3,6 +3,7 @@
 S3method(print,cbt_instrument)
 export(.get_instruments)
 export(detect_instruments)
+export(evaluate_data)
 export(evaluate_patient)
 export(get_evaluated_results)
 export(get_plot_filenames)

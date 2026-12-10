@@ -1,0 +1,25 @@
+test_that("evaluate_data works on data that did not come from LimeSurvey", {
+  data <- fake_items("gad7", 7, values = 0:3)
+  data$wann <- c("2026-03-01", "2026-01-01", "2026-02-01")
+  out <- withr::local_tempdir()
+
+  result <- evaluate_data(data, "Muster, Max", out_dir = out, date = "wann")
+
+  expect_equal(result$status, "ok")
+  expect_equal(result$summary[[1]]$last_date, "2026-03-01")
+  expect_length(result$unrecognised, 0)
+  expect_true(file.exists(file.path(out, "Muster, Max", "02-abbildungen", "gad_7.png")))
+})
+
+test_that("evaluate_data refuses missing or ambiguous dates", {
+  data <- fake_items("gad7", 7, values = 0:3)
+  out <- withr::local_tempdir()
+
+  expect_error(evaluate_data(data, "x", out_dir = out), "fehlt")
+  data$date <- c("01/02/2026", "01/03/2026", "01/04/2026")
+  expect_error(evaluate_data(data, "x", out_dir = out), "JJJJ-MM-TT")
+})
+
+test_that("evaluate_data reports empty data", {
+  expect_equal(evaluate_data(NULL, "x")$status, "no_data")
+})

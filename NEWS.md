@@ -6,6 +6,7 @@
 * New terminal frontend `cbt` (Node.js >= 20 plus an R backend via `serve()`): `cbt auswerten [name]`, `cbt einladen [name]`, start screen with menu. Run `install_cbt()` once after installing or updating the package; it checks for Node.js and explains how to get it if missing. `install_cbtevaluator_cli()` (Rapp) is superseded but still available.
 * Figures show the full possible score range of each scale (derived from item count and response values), use German scale names, and have their own layouts for the EDE-Q and Therapieerfolg.
 * 26 additional instruments: PHQ-9, PHQ-4, PHQ-15, DASS-21, ISR, WSAS, WHODAS 2.0 (12), PCL-5, SPIN, SIAS, SPS, ASI-3, ACQ, BSQ, OASIS, PTQ, FAH-II, PSS-10, RSES, SWLS, DERS-16, PID-5-BF, AUDIT, DUDIT, EAT-26 and ISI. `INSTRUMENTS.md` lists all 44; `new_instrument()` gained `category`.
+* New `evaluate_data()`: scores, files and figures for data from any source; `evaluate_patient()` now only downloads and calls it.
 
 # cbtevaluator (development version)
 

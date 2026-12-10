@@ -102,7 +102,7 @@ cbt                          start screen with menu
 cbt auswerten [name]         load, evaluate and plot one patient
 cbt auswerten --alle         all patients
 cbt auswerten --nur-neue     only patients with new answers
-cbt einladen [name]          send an invitation or reminder (asks for confirmation)
+cbt einladen [name]          send or re-send the invitation (asks for confirmation)
 cbt instrumente              list known instruments
 ```
 

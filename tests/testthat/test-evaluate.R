@@ -37,3 +37,23 @@ test_that("only_new skips unchanged data and picks up new measurements", {
   data$gad7_1[[1]] <- 3
   expect_equal(run(data), "ok")
 })
+
+test_that("unanswered instruments get no figure", {
+  data <- cbind(fake_items("gad7", 7), fake_items("who5", 5))
+  data[paste0("who5_", 1:5)] <- NA_real_
+  data$date <- as.Date("2026-01-01") + 7 * 0:2
+
+  result <- evaluate_data(data, "x", out_dir = withr::local_tempdir())
+
+  expect_equal(basename(grep("png$", result$files, value = TRUE)), "gad_7.png")
+})
+
+test_that("the EDE-Q figure works without the frequency items", {
+  data <- fake_items("edeq", 28)
+  data[paste0("edeq_", 13:18)] <- NA_real_
+  data$date <- as.Date("2026-01-01") + 7 * 0:2
+
+  result <- evaluate_data(data, "x", out_dir = withr::local_tempdir())
+
+  expect_match(result$files, "ede_q.png", all = FALSE)
+})

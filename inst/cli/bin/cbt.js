@@ -16,8 +16,8 @@ ${pc.bold('Verwendung')}
   cbt auswerten [name]             Patient laden, auswerten, Abbildungen erstellen
   cbt auswerten --alle             alle Patienten auswerten
   cbt auswerten --nur-neue         nur Patienten mit neuen Antworten
-  cbt einladen [name]              Einladung bzw. Erinnerung versenden
-        --erstmalig                erste Einladung (statt Erinnerung)
+  cbt einladen [name]              Einladung versenden
+        --erstmalig                erste Einladung (statt erneut senden)
         --ja                       ohne Rückfrage senden
   cbt instrumente                  bekannte Instrumente anzeigen
 
@@ -183,7 +183,7 @@ async function showParticipants(patient) {
       table(list, [
         { title: 'Name', get: (a) => a.name || '–' },
         { title: 'E-Mail', get: (a) => a.email || '–' },
-        { title: 'Eingeladen', get: (a) => germanDate(a.invited?.slice(0, 10)) },
+        { title: 'Zuletzt eingeladen', get: (a) => germanDate(a.invited?.slice(0, 10)) },
         { title: 'Erinnert', get: (a) => (a.reminded ? `${germanDate(a.reminded.slice(0, 10))} (${a.reminder_count}×)` : '–') },
       ]),
       `Empfänger · ${patient.title}`,
@@ -210,20 +210,20 @@ async function invite(query, { first, yes }) {
         message: 'Welche Art von Einladung?',
         initialValue: uninvited,
         options: [
-          { value: false, label: 'Erinnerung / erneute Einladung', hint: 'Teilnehmer wurde bereits eingeladen' },
+          { value: false, label: 'Einladung erneut senden', hint: 'Teilnehmer wurde bereits eingeladen' },
           { value: true, label: 'Erste Einladung', hint: 'sehr erste E-Mail an diesen Patienten' },
         ],
       }),
     ));
 
-  if (mode && !uninvited) p.log.warn('Alle Teilnehmer wurden bereits eingeladen. Meist ist die Erinnerung richtig.');
+  if (mode && !uninvited) p.log.warn('Alle Teilnehmer wurden bereits eingeladen. Meist ist „erneut senden“ richtig.');
   if (!mode && participants.every((a) => !a.invited)) p.log.warn('Noch niemand wurde eingeladen. Meist ist die erste Einladung richtig.');
 
   if (!yes) {
     needTerminal('Bestätigung nötig, nutze --ja zum Senden ohne Rückfrage');
     const ok = await ask(
       p.confirm({
-        message: `${mode ? 'Erste Einladung' : 'Erinnerung'} an ${pc.bold(patient.title)} jetzt per E-Mail senden?`,
+        message: `${mode ? 'Erste Einladung' : 'Einladung erneut'} an ${pc.bold(patient.title)} jetzt per E-Mail senden?`,
         initialValue: false,
       }),
     );
@@ -255,7 +255,7 @@ async function menu(opts) {
         message: 'Was möchtest du tun?',
         options: [
           { value: 'evaluate', label: 'Patient auswerten', hint: 'laden → auswerten → Abbildungen' },
-          { value: 'invite', label: 'Patient einladen', hint: 'Einladung oder Erinnerung per E-Mail' },
+          { value: 'invite', label: 'Patient einladen', hint: 'Einladung per E-Mail' },
           { value: 'all', label: 'Alle Patienten auswerten' },
           { value: 'new', label: 'Neue Antworten auswerten', hint: 'alle Patienten, nur Geändertes' },
           { value: 'instruments', label: 'Instrumente anzeigen' },

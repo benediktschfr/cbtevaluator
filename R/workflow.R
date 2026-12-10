@@ -107,11 +107,11 @@ evaluate_patient <- function(
 }
 
 
-#' Send an invitation or reminder
+#' Send an invitation
 #'
 #' @param survey_id LimeSurvey survey ID of the patient.
-#' @param first Logical, `TRUE` for the very first invitation, `FALSE` for a
-#'   reminder to participants who were already invited.
+#' @param first Logical. `TRUE` sends the invitation to participants who have
+#'   not been invited yet, `FALSE` sends it again to those who have.
 #'
 #' @return Invisibly the status text returned by LimeSurvey.
 #' @export
@@ -122,14 +122,25 @@ invite_patient <- function(survey_id, first = FALSE) {
       list(iSurveyID = survey_id, bEmail = first),
       ignore_status = TRUE
     )
-    result <- .get_results(response)
-    status <- if (is.list(result)) result$status else NULL
-
-    if (!identical(status, "-1 left to send")) {
-      cli::cli_abort(
-        "Einladung nicht versendet: {status %||% 'unbekannte Antwort von LimeSurvey'}"
-      )
-    }
-    invisible(status)
+    .check_invitation(.get_results(response))
   })
+}
+
+
+# LimeSurvey answers with one entry per recipient and a status like
+# "-1 left to send", whose number depends on how many participants there are
+.check_invitation <- function(result) {
+  status <- if (is.list(result)) result$status
+  if (is.null(status) || !grepl("^-?[0-9]+ left to send$", status)) {
+    cli::cli_abort(
+      "Einladung nicht versendet: {status %||% 'unbekannte Antwort von LimeSurvey'}"
+    )
+  }
+
+  failed <- Filter(\(a) is.list(a) && identical(a$status, "fail"), result)
+  if (length(failed) > 0) {
+    who <- vapply(failed, \(a) a$email %||% a$name %||% "?", character(1))
+    cli::cli_abort("Nicht an alle versendet, fehlgeschlagen: {who}")
+  }
+  invisible(status)
 }

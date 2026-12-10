@@ -17,13 +17,6 @@ lime_invite_participants <- function(survey_id, initial_invitation = FALSE) {
         ignore_status = TRUE
     )
 
-    status_invitation <- resp_invitation |>
-        .get_results() |>
-        purrr::pluck("status")
-
-    if (status_invitation == "-1 left to send") {
-        cli::cli_alert_success("Einladung erfolgreich versendet.")
-    } else {
-        cli::cli_abort(status_invitation)
-    }
+    .check_invitation(.get_results(resp_invitation))
+    cli::cli_alert_success("Einladung erfolgreich versendet.")
 }

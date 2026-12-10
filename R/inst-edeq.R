@@ -77,6 +77,10 @@ instrument_ede_q <- function() {
     ggplot2::expand_limits(y = c(0, 6)) +
     ggplot2::labs(x = NULL, y = "Mittelwert", colour = NULL)
 
+  if (!any(behaviour)) {
+    return(top + ggplot2::labs(x = "Datum", title = instrument$label))
+  }
+
   bottom <- ggplot2::ggplot(scores[behaviour, ], ggplot2::aes(date, score)) +
     ggplot2::geom_line() +
     ggplot2::geom_point() +

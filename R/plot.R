@@ -4,6 +4,10 @@
   old <- ggplot2::set_theme(theme_cbt())
   on.exit(ggplot2::set_theme(old))
 
+  # rounds in which a questionnaire was switched off have no score: skip them,
+  # so lines connect and a never answered instrument gets no figure
+  scores <- scores[!is.na(scores$score), ]
+
   vapply(split(scores, scores$instrument), \(d) {
     instrument <- registry[[d$instrument[[1]]]]
     file <- file.path(dir, paste0(d$instrument[[1]], ".png"))

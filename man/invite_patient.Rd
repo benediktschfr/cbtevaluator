@@ -2,19 +2,19 @@
 % Please edit documentation in R/workflow.R
 \name{invite_patient}
 \alias{invite_patient}
-\title{Send an invitation or reminder}
+\title{Send an invitation}
 \usage{
 invite_patient(survey_id, first = FALSE)
 }
 \arguments{
 \item{survey_id}{LimeSurvey survey ID of the patient.}
 
-\item{first}{Logical, `TRUE` for the very first invitation, `FALSE` for a
-reminder to participants who were already invited.}
+\item{first}{Logical. `TRUE` sends the invitation to participants who have
+not been invited yet, `FALSE` sends it again to those who have.}
 }
 \value{
 Invisibly the status text returned by LimeSurvey.
 }
 \description{
-Send an invitation or reminder
+Send an invitation
 }

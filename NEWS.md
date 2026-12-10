@@ -1,4 +1,6 @@
 # cbtevaluator (development version)
+* Fixed: sending to a survey with several participants was reported as failed although the mails went out; failed recipients are now named. What `cbt` called a reminder is labelled as re-sending the invitation, which it is.
+* Fixed: instruments without any answer no longer get an empty figure, and lines run across rounds in which an instrument was not asked.
 * New instrument engine: `detect_instruments()` recognises instruments by item column names (`bdi_1`, `gad7[3]`, `lsas_5_2`, ...), `score_instruments()` scores them into a long tibble. Instruments are declared with `new_instrument()`; a new instrument is one file `R/inst-<id>.R`.
 * `evaluate_patient()`, `list_patients()` and `invite_patient()` cover the daily LimeSurvey workflow as plain R functions.
 * EDE-Q: scoring follows the German manual (missing-value rules, global score as mean of the four subscale means). The old `lime_eval_ede_q()` had a wrong Restraint item set.

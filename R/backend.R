@@ -1,6 +1,6 @@
 # Bump when requests or responses change in a way the frontend must know about;
 # the frontend (inst/cli/src/backend.js) checks it.
-.protocol <- 2L
+.protocol <- 3L
 
 #' Run the JSON backend for the command line frontend
 #'
@@ -106,7 +106,12 @@ serve <- function(input = file("stdin"), output = stdout()) {
     patients = .method_patients,
     evaluate_patient = .method_evaluate_patient,
     invite_patient = .method_invite_patient,
-    participants = .method_participants
+    participants = .method_participants,
+    groups = .method_groups,
+    set_groups = .method_set_groups,
+    template = .method_template,
+    update_template = .method_update_template,
+    create_patient = .method_create_patient
   )
 }
 
@@ -176,7 +181,62 @@ serve <- function(input = file("stdin"), output = stdout()) {
 
 
 .method_participants <- function(params) {
-  .records(list_participants(params$survey_id))
+  participants <- list_participants(params$survey_id)
+  if (identical(.with_session(\() .access_mode(params$survey_id)), "O")) {
+    cli::cli_warn(
+      "Die Umfrage ist offen: Sie lässt sich auch ohne Zugangscode ausfüllen."
+    )
+  }
+  .records(participants)
+}
+
+
+.method_groups <- function(params) {
+  .records(.sort_by_category(survey_groups(params$survey_id)))
+}
+
+
+.method_set_groups <- function(params) {
+  .records(set_survey_groups(params$survey_id, unlist(params$groups)))
+}
+
+
+.method_template <- function(params) {
+  .with_session(\() {
+    survey_id <- .find_template()
+    list(
+      survey_id = survey_id,
+      title = .template_title(),
+      instrument_dir = Sys.getenv("CBT_INSTRUMENTE"),
+      groups = .records(.sort_by_category(
+        .add_categories(.list_groups(survey_id), survey_id)
+      ))
+    )
+  })
+}
+
+
+.method_update_template <- function(params) {
+  result <- update_template(
+    dir = params$dir %||% Sys.getenv("CBT_INSTRUMENTE"),
+    dry_run = isTRUE(params$dry_run)
+  )
+  result$files <- .records(result$files)
+  result
+}
+
+
+.method_create_patient <- function(params) {
+  result <- create_patient(
+    lastname = params$lastname,
+    firstname = params$firstname,
+    email = params$email,
+    salutation = params$salutation,
+    groups = unlist(params$groups),
+    invite = isTRUE(params$invite)
+  )
+  result$groups <- I(result$groups)
+  result
 }
 
 

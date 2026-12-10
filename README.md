@@ -82,7 +82,7 @@ LIM_USER=your-user
 LIM_PW=your-password
 ```
 
-Patients are surveys whose title looks like `Lastname, Firstname`. Question codes in the survey have to follow the item naming of the instrument (`gad7`, `bdi1` ... `bdi21`, `lsas`, and so on, see the table below); group names are not used.
+Patients are surveys whose title looks like `Lastname, Firstname`. Question codes in the survey have to follow the item naming of the instrument (`gad7`, `ocir_1` ..., `lsas`, and so on, see [INSTRUMENTS.md](INSTRUMENTS.md)); group names are not used.
 
 ```r
 list_patients()
@@ -95,18 +95,116 @@ invite_patient(survey_id = 123456, first = FALSE)   # TRUE = first invitation
 
 Sending an invitation sends real e-mail. Test with an address you control first.
 
+## One survey per patient, questionnaires switched on and off
+
+Keep one **template survey** (`therapie-evaluation`, not activated) that holds every questionnaire you might use, each as its own question group. The groups switched on in the template are what a new patient gets. The others are hidden (group condition `0`) and can be switched on at any time, also in an active survey. Nothing is lost when a questionnaire is switched off: earlier answers stay and the course continues when it is switched on again.
+
+Use `{ATTRIBUTE_1}` as the first line of the invitation text of the template. It is filled with the salutation of each patient.
+
+The same steps are available as R functions:
+
+```r
+update_template("path/to/lsg-files", dry_run = TRUE)   # what is missing in the template?
+create_patient("Muster", "Max", "max@example.org", "Lieber Herr Muster", invite = TRUE)
+survey_groups(survey_id)                               # what does the patient see?
+set_survey_groups(survey_id, c("WHO-5", "BAI"))
+```
+
 ## The `cbt` terminal program
 
-```
-cbt                          start screen with menu
-cbt auswerten [name]         load, evaluate and plot one patient
-cbt auswerten --alle         all patients
-cbt auswerten --nur-neue     only patients with new answers
-cbt einladen [name]          send or re-send the invitation (asks for confirmation)
-cbt instrumente              list known instruments
-```
+| Command | What it does |
+|---|---|
+| `cbt` | start screen with a menu of everything below |
+| `cbt neu` | set up a new patient from the template |
+| `cbt einladen [name]` | choose questionnaires, send or re-send the invitation |
+| `cbt auswerten [name]` | load, evaluate and plot answers |
+| `cbt vorlage` | import missing questionnaires into the template |
+| `cbt instrumente` | list the instruments that can be evaluated |
 
-The name is part of `Lastname, Firstname`; case, umlauts and word order do not matter. If several patients match, you pick from a list you can filter by typing. `--nur-neue` compares with the files already in the output folder, so use the same folder every time. `--ausgabe <folder>` sets where the patient folders are written, `--ja` skips the confirmation when inviting, `--erstmalig` marks a first invitation. The interface is in German.
+`cbt --help` shows all options. The interface is in German. Lists are used with the arrow keys, Space ticks an entry, Enter confirms, Ctrl+C or Esc cancels.
+
+**Names.** `[name]` is any part of `Lastname, Firstname`; case, umlauts and word order do not matter. If several patients match, or you give no name, you pick from a list that you can filter by typing.
+
+### `cbt neu`: new patient
+
+Asks for last name, first name, e-mail address, salutation (`Liebe Frau …`, `Lieber Herr …`, `Hallo …` or your own text; nothing is guessed from the name) and the questionnaires, grouped by area and pre-ticked as in the template. After a summary you choose:
+
+- **Anlegen und Einladung senden**: create and send the first invitation right away
+- **Nur anlegen**: create only, invite later with `cbt einladen`
+- **Abbrechen**: nothing happens
+
+The template is copied and renamed to `Lastname, Firstname`, restricted to participants with an access code (whatever the template says), activated with date stamps and without anonymisation, and the patient is added as the only participant with a generated code. A title that already exists is refused. If a step fails after copying, the message names the survey ID so you can check or delete it in LimeSurvey.
+
+`cbt neu` needs an interactive terminal.
+
+### `cbt einladen`: invite and choose questionnaires
+
+1. Shows who receives the e-mail and when they were last invited or reminded. Addresses that LimeSurvey marks as faulty, and surveys that can be opened without an access code, are warned about.
+2. Asks whether this is the first invitation or the same one again.
+3. Offers the questionnaires of the survey, grouped by area, with the currently active ones ticked. Tick an additional one for a particular week, untick it the next time.
+4. Asks for confirmation. Only then are the questionnaires switched and the e-mail sent; if you decline, nothing changes.
+
+| Option | Effect |
+|---|---|
+| `--erstmalig` | first invitation, skips the question |
+| `--ja` | send without confirmation; the questionnaires stay as they are |
+
+Without an interactive terminal both options are needed for a first invitation. A repeated invitation cannot be sent from a script.
+
+Sending an invitation sends real e-mail. Test with an address you control first.
+
+### `cbt auswerten`: evaluate
+
+| Option | Effect |
+|---|---|
+| `--alle` | all patients |
+| `--nur-neue` | only patients with new or changed answers (all patients if no name is given) |
+| `--ausgabe <folder>` | where the patient folders are written (default: current folder) |
+
+For each patient a folder is written with `01-rohdaten` (`rohdaten.csv` with the answers, `auswertung.csv` with the scores) and `02-abbildungen` (one figure per instrument, only with more than one measurement). The terminal shows the latest score of each scale next to the previous one, lists incomplete instruments and columns that belong to no known instrument, and offers to open the folder. Rounds in which a questionnaire was switched off are left out of its figure.
+
+`--nur-neue` compares with the files already in the output folder, so use the same folder every time.
+
+### `cbt vorlage`: maintain the template
+
+Lists what is in the template and what new patients get, then compares with a folder of LimeSurvey group files (`.lsg`). Missing questionnaires are imported **switched off** after you confirm. A hard-coded salutation such as `Liebe Frau {LASTNAME}` in the invitation text is replaced by `{ATTRIBUTE_1}`. The template must not be activated.
+
+| Option | Effect |
+|---|---|
+| `--instrumente <folder>` | folder with the `.lsg` files; otherwise `CBT_INSTRUMENTE`, otherwise you are asked |
+
+Which questionnaires are on by default, and their order, is set in LimeSurvey. Changes to the template apply to patients created afterwards, not to existing surveys.
+
+### `cbt instrumente`: what can be evaluated
+
+Lists every instrument with item count and column prefix. See [INSTRUMENTS.md](INSTRUMENTS.md) for details.
+
+### Settings
+
+| Environment variable | Meaning |
+|---|---|
+| `LIM_URL`, `LIM_USER`, `LIM_PW` | LimeSurvey access (required) |
+| `CBT_VORLAGE` | title of the template survey (default `therapie-evaluation`) |
+| `CBT_INSTRUMENTE` | folder with the `.lsg` files |
+| `CBT_RSCRIPT` | path to `Rscript` if it is not on the `PATH` |
+
+## Adding a questionnaire to one patient's survey later
+
+Usually there is nothing to do: the survey is a copy of a template that holds all questionnaires, so tick the questionnaire in `cbt einladen`.
+
+The exception is a survey that does not contain it, because the questionnaire is new or the survey is older than the template. LimeSurvey cannot import into an active survey, and its API cannot deactivate one, so this is done by hand. **Deactivating archives answers and participant list; both have to be restored.** The menu names below follow the LimeSurvey manual and differ between versions. This procedure has not been tested with this package, so try it on a test survey first.
+
+1. **Save the current state.** Run `cbt auswerten <name>` and note the number of measurements. In LimeSurvey, also export the survey as survey archive (`.lsa`).
+2. **Deactivate.** Choose *Deactivate survey*, not *Stop / pause*, which does not unlock the structure.
+3. **Import the group.** Add a question group and import the `.lsg` file. Do not change or remove existing questions, otherwise their old answers may not come back.
+4. **Reactivate and keep the answers.** Choose *Reactivate*, *Keep existing responses* and the latest response table. In the classic editor: activate, then *Responses → Import → Import responses from an archived response table*. Keep date stamps on and anonymisation off.
+5. **Restore the participant list.** Under *Participants → Restore options* choose the archived list and *Restore*. Do this before adding anyone or creating a new list; the access code and the old link then stay valid.
+6. **Set the access mode to closed** again.
+7. **Check.** `cbt auswerten <name>` has to report the same number of measurements as in step 1. `cbt einladen <name>` has to show the participant without a warning about open access. Choose the questionnaires there.
+
+For later patients, put the file into your questionnaire folder and run `cbt vorlage`. A questionnaire the package does not know is imported and filled in all the same, but only evaluated once it is [added as an instrument](#add-an-instrument).
+
+Manual: [deactivating](https://help.limesurvey.org/portal/en/kb/articles/survey-deactivation), [importing archived responses](https://www.limesurvey.org/manual/Import_responses), [participant list](https://www.limesurvey.org/manual/Survey_participants).
 
 ## Supported instruments
 
@@ -151,7 +249,7 @@ What the declaration can express:
 | `value_items` | check only these items (for instruments that mix rating and count items) |
 | `block` | allow a LimeSurvey block number inside the name (`edeq2_13` is item 13 of `edeq`) |
 | `items` | explicit column names instead of prefix and dims (see `R/inst-therapieerfolg.R`) |
-| `coerce` | how to turn raw columns into numbers (the BDI-II reads codes like `1a`) |
+| `coerce` | how to turn raw columns into numbers (for answer codes that are not plain numbers) |
 | `score` | a scoring function, see below |
 | `plot` | hints for the generic figure: `y_range`, `hlines`, `scale_labels` |
 

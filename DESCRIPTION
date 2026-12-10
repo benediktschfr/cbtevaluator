@@ -37,7 +37,8 @@ Imports:
     stringr,
     systemfonts,
     tibble,
-    tidyr
+    tidyr,
+    xml2
 Suggests: 
     fs,
     showtext,

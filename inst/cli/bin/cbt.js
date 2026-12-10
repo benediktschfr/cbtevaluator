@@ -16,9 +16,12 @@ ${pc.bold('Verwendung')}
   cbt auswerten [name]             Patient laden, auswerten, Abbildungen erstellen
   cbt auswerten --alle             alle Patienten auswerten
   cbt auswerten --nur-neue         nur Patienten mit neuen Antworten
-  cbt einladen [name]              Einladung versenden
+  cbt neu                          neuen Patienten aus der Vorlage anlegen
+  cbt einladen [name]              Fragebögen wählen und Einladung versenden
         --erstmalig                erste Einladung (statt erneut senden)
         --ja                       ohne Rückfrage senden
+  cbt vorlage                      fehlende Fragebögen in die Vorlage importieren
+        --instrumente <ordner>     Ordner mit den .lsg-Dateien
   cbt instrumente                  bekannte Instrumente anzeigen
 
 ${pc.bold('Optionen')}
@@ -195,6 +198,28 @@ async function showParticipants(patient) {
   return list;
 }
 
+const askText = (message, validate) =>
+  ask(p.text({ message, validate: (v) => (!v?.trim() ? 'Bitte ausfüllen.' : validate?.(v.trim())) })).then((v) => v.trim());
+
+/** Multiselect over question groups by area, the currently active ones ticked. */
+const pickGroups = (message, groups) => {
+  const options = {};
+  // the backend delivers them sorted by area
+  for (const g of groups) (options[g.category] ??= []).push({ value: g.name, label: g.name });
+  return ask(
+    p.groupMultiselect({
+      message: `${message} ${pc.dim('(Leertaste wählt, Enter bestätigt)')}`,
+      options,
+      initialValues: groups.filter((g) => g.active).map((g) => g.name),
+      required: true,
+      selectableGroups: false,
+      maxItems: 20,
+    }),
+  );
+};
+
+const activeNames = (groups) => groups.filter((g) => g.active).map((g) => g.name);
+
 async function invite(query, { first, yes }) {
   const patient = await pickPatient(query, 'Wen einladen?');
   const participants = await showParticipants(patient);
@@ -219,6 +244,14 @@ async function invite(query, { first, yes }) {
   if (mode && !uninvited) p.log.warn('Alle Teilnehmer wurden bereits eingeladen. Meist ist „erneut senden“ richtig.');
   if (!mode && participants.every((a) => !a.invited)) p.log.warn('Noch niemand wurde eingeladen. Meist ist die erste Einladung richtig.');
 
+  // which questionnaires the patient sees this time
+  const groups = await call('Lade Fragebögen …', 'groups', { survey_id: patient.survey_id }, (r) => `${r.length} Fragebögen`);
+  const before = activeNames(groups);
+  let chosen = before;
+  if (!yes && process.stdin.isTTY && groups.length > 1) chosen = await pickGroups('Welche Fragebögen diesmal?', groups);
+  const changed = chosen.length !== before.length || chosen.some((name) => !before.includes(name));
+  p.log.info(`Aktive Fragebögen: ${chosen.join(', ')}`);
+
   if (!yes) {
     needTerminal('Bestätigung nötig, nutze --ja zum Senden ohne Rückfrage');
     const ok = await ask(
@@ -227,10 +260,107 @@ async function invite(query, { first, yes }) {
         initialValue: false,
       }),
     );
-    if (!ok) return p.log.info('Nichts gesendet.');
+    if (!ok) return p.log.info('Nichts gesendet, Fragebögen unverändert.');
+  }
+  if (changed) {
+    await call('Stelle Fragebögen ein …', 'set_groups', { survey_id: patient.survey_id, groups: chosen }, () =>
+      'Fragebögen eingestellt',
+    );
   }
   await call('Sende Einladung …', 'invite_patient', { survey_id: patient.survey_id, first: mode }, () =>
     `Einladung an ${patient.title} versendet`,
+  );
+}
+
+async function newPatient() {
+  needTerminal('Neue Patienten werden interaktiv angelegt');
+  const template = await call('Lade Vorlage …', 'template', {}, (r) => `Vorlage „${r.title}“`);
+
+  const lastname = await askText('Nachname');
+  const firstname = await askText('Vorname');
+  const email = await askText('E-Mail', (v) => (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? undefined : 'Keine gültige Adresse.'));
+  // never guessed from the name
+  let salutation = await ask(
+    p.select({
+      message: 'Anrede in der Einladung',
+      options: [
+        ...[`Liebe Frau ${lastname}`, `Lieber Herr ${lastname}`, `Hallo ${firstname}`].map((value) => ({ value, label: value })),
+        { value: '', label: 'Eigene Anrede eingeben' },
+      ],
+    }),
+  );
+  salutation ||= await askText('Anrede (ohne Komma)');
+  const groups = await pickGroups('Welche Fragebögen?', template.groups);
+
+  note(
+    [`Name:       ${lastname}, ${firstname}`, `E-Mail:     ${email}`, `Anrede:     ${salutation},`, `Fragebögen: ${groups.join(', ')}`].join('\n'),
+    'Neuer Patient',
+  );
+  const action = await ask(
+    p.select({
+      message: 'So anlegen?',
+      options: [
+        { value: 'invite', label: 'Anlegen und Einladung senden', hint: 'verschickt sofort eine E-Mail' },
+        { value: 'create', label: 'Nur anlegen', hint: 'später mit „cbt einladen“' },
+        { value: 'cancel', label: 'Abbrechen' },
+      ],
+    }),
+  );
+  if (action === 'cancel') return p.log.info('Nichts angelegt.');
+
+  const created = await call(
+    'Lege Patient an …',
+    'create_patient',
+    { lastname, firstname, email, salutation, groups, invite: action === 'invite' },
+    (r) => `${r.title} angelegt`,
+  );
+  patientCache = null;
+  if (created.invited) p.log.success('Einladung versendet.');
+  else p.log.info('Noch keine Einladung versendet.');
+}
+
+const IMPORT_STATUS = {
+  import: 'wird importiert',
+  imported: 'importiert, ausgeschaltet',
+  present: 'schon vorhanden',
+  overlap: 'teils vorhanden, nicht importiert',
+  failed: 'fehlgeschlagen',
+};
+
+async function maintainTemplate(dir) {
+  const template = await call('Lade Vorlage …', 'template', {}, (r) => `Vorlage „${r.title}“`);
+  note(
+    table(template.groups, [
+      { title: 'Bereich', get: (g) => g.category },
+      { title: 'Fragebogen', get: (g) => g.name },
+      { title: 'Bei neuen Patienten', get: (g) => (g.active ? 'an' : 'aus') },
+    ]),
+    'Inhalt der Vorlage',
+  );
+
+  let folder = dir ?? template.instrument_dir;
+  if (!folder) {
+    if (!process.stdin.isTTY) return p.log.info('Zum Importieren --instrumente <ordner> angeben.');
+    folder = await askText('Ordner mit den .lsg-Dateien');
+  }
+  const preview = await call('Vergleiche mit dem Ordner …', 'update_template', { dir: folder, dry_run: true });
+  const missing = preview.files.filter((f) => f.status === 'import');
+  for (const f of preview.files.filter((f) => f.status === 'overlap')) p.log.warn(`${f.file}: ${IMPORT_STATUS.overlap}`);
+  if (!missing.length && !preview.salutation) return p.log.success('Die Vorlage ist vollständig.');
+
+  if (missing.length) note(missing.map((f) => f.name).join('\n'), `${missing.length} fehlen in der Vorlage`);
+  if (preview.salutation) p.log.info('Die feste Anrede im Einladungstext wird durch {ATTRIBUTE_1} ersetzt.');
+  needTerminal('Änderungen an der Vorlage nur mit Bestätigung');
+  if (!(await ask(p.confirm({ message: `Vorlage „${template.title}“ jetzt ändern?`, initialValue: false })))) {
+    return p.log.info('Vorlage unverändert.');
+  }
+  const done = await call('Importiere …', 'update_template', { dir: folder });
+  note(
+    table(done.files.filter((f) => f.status !== 'present'), [
+      { title: 'Fragebogen', get: (f) => f.name },
+      { title: 'Ergebnis', get: (f) => IMPORT_STATUS[f.status] },
+    ]),
+    'Vorlage aktualisiert',
   );
 }
 
@@ -255,9 +385,11 @@ async function menu(opts) {
         message: 'Was möchtest du tun?',
         options: [
           { value: 'evaluate', label: 'Patient auswerten', hint: 'laden → auswerten → Abbildungen' },
-          { value: 'invite', label: 'Patient einladen', hint: 'Einladung per E-Mail' },
+          { value: 'invite', label: 'Patient einladen', hint: 'Fragebögen wählen, E-Mail senden' },
+          { value: 'create', label: 'Neuen Patienten anlegen', hint: 'aus der Vorlage' },
           { value: 'all', label: 'Alle Patienten auswerten' },
           { value: 'new', label: 'Neue Antworten auswerten', hint: 'alle Patienten, nur Geändertes' },
+          { value: 'template', label: 'Vorlage pflegen', hint: 'fehlende Fragebögen importieren' },
           { value: 'instruments', label: 'Instrumente anzeigen' },
           { value: 'quit', label: 'Beenden' },
         ],
@@ -267,6 +399,8 @@ async function menu(opts) {
     try {
       if (action === 'evaluate') await evaluateOne(await pickPatient(), opts.outDir, true);
       else if (action === 'invite') await invite(undefined, {});
+      else if (action === 'create') await newPatient();
+      else if (action === 'template') await maintainTemplate(opts.instrumentDir);
       else if (action === 'all') await evaluateAll(opts.outDir);
       else if (action === 'new') await evaluateAll(opts.outDir, true);
       else await showInstruments();
@@ -286,13 +420,17 @@ async function main() {
       erstmalig: { type: 'boolean' },
       ja: { type: 'boolean' },
       ausgabe: { type: 'string' },
+      instrumente: { type: 'string' },
     },
   });
   if (values.help) return console.log(HELP);
 
   const [command, ...rest] = positionals;
   const query = rest.join(' ').trim() || undefined;
-  const opts = { outDir: path.resolve(values.ausgabe ?? process.cwd()) };
+  const opts = {
+    outDir: path.resolve(values.ausgabe ?? process.cwd()),
+    instrumentDir: values.instrumente && path.resolve(values.instrumente),
+  };
   const interactive = Boolean(process.stdin.isTTY);
 
   if (!command) {
@@ -311,6 +449,14 @@ async function main() {
   } else if (command === 'einladen') {
     p.intro(`${pc.bgCyan(pc.black(' cbt '))} ${pc.dim('einladen')}`);
     await invite(query, { first: values.erstmalig ? true : undefined, yes: values.ja });
+    p.outro('Fertig.');
+  } else if (command === 'neu') {
+    p.intro(`${pc.bgCyan(pc.black(' cbt '))} ${pc.dim('neu')}`);
+    await newPatient();
+    p.outro('Fertig.');
+  } else if (command === 'vorlage') {
+    p.intro(`${pc.bgCyan(pc.black(' cbt '))} ${pc.dim('vorlage')}`);
+    await maintainTemplate(opts.instrumentDir);
     p.outro('Fertig.');
   } else if (command === 'instrumente') {
     p.intro(`${pc.bgCyan(pc.black(' cbt '))} ${pc.dim('instrumente')}`);

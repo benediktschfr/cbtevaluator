@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
 // Must match `protocol` in the R backend's `ping` (R/backend.R).
-const PROTOCOL = 2;
+const PROTOCOL = 3;
 
 /** One long-lived R process speaking JSON lines (see cbtevaluator::serve). */
 export class Backend {

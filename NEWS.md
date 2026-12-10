@@ -1,4 +1,7 @@
 # cbtevaluator (development version)
+* New `cbt neu` (`create_patient()`): copies the template survey, closes it to participants with an access code, activates it, adds the patient with their salutation and optionally sends the invitation.
+* New `cbt vorlage` (`update_template()`): imports missing `.lsg` questionnaires into the template, switched off.
+* `cbt einladen` lets you choose which questionnaires the patient sees, grouped by area; new `survey_groups()` and `set_survey_groups()`. It warns if a survey can be opened without an access code. Run `install_cbt()` again after updating.
 * Fixed: sending to a survey with several participants was reported as failed although the mails went out; failed recipients are now named. What `cbt` called a reminder is labelled as re-sending the invitation, which it is.
 * Fixed: instruments without any answer no longer get an empty figure, and lines run across rounds in which an instrument was not asked.
 * New instrument engine: `detect_instruments()` recognises instruments by item column names (`bdi_1`, `gad7[3]`, `lsas_5_2`, ...), `score_instruments()` scores them into a long tibble. Instruments are declared with `new_instrument()`; a new instrument is one file `R/inst-<id>.R`.

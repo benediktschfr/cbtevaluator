@@ -1,14 +1,17 @@
+# Areas in the order in which they are listed
+.category_order <- c(
+  "Depression", "Angst", "Zwang und Trauma", "Allgemein und Funktionsniveau",
+  "Pers\u00f6nlichkeit und transdiagnostisch", "Essen", "Sucht",
+  "Schlaf und ADHS", "Therapieverlauf"
+)
+
+
 # Markdown overview of all registered instruments, written to INSTRUMENTS.md.
 # Regenerate after adding an instrument:
 #   devtools::load_all(); writeLines(.instrument_overview(), "INSTRUMENTS.md", useBytes = TRUE)
 .instrument_overview <- function(registry = instrument_registry()) {
   categories <- vapply(registry, \(a) a$category, character(1))
-  order_of <- c(
-    "Depression", "Angst", "Zwang und Trauma", "Allgemein und Funktionsniveau",
-    "Pers\u00f6nlichkeit und transdiagnostisch", "Essen", "Sucht",
-    "Schlaf und ADHS", "Therapieverlauf"
-  )
-  groups <- c(intersect(order_of, categories), setdiff(categories, order_of))
+  groups <- c(intersect(.category_order, categories), setdiff(categories, .category_order))
 
   coding <- \(x) {
     if (is.null(x$values)) {

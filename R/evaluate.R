@@ -13,8 +13,10 @@
 #' @param registry List of `cbt_instrument`.
 #' @param date Name of the column with the measurement date: a `Date`, a date
 #'   time or text in the form `YYYY-MM-DD`.
+#' @param only_new Skip the person if data and scores are identical to the
+#'   files already saved in `out_dir`? Nothing is written then.
 #'
-#' @return A list: `status` (`"ok"` or `"no_data"`), `folder`, `measurements`,
+#' @return A list: `status` (`"ok"`, `"no_data"` or `"unchanged"`), `folder`, `measurements`,
 #'   `instruments` (detection report), `unrecognised` (column prefixes no
 #'   instrument claimed), `summary` (last and previous value per scale) and
 #'   `files`.
@@ -25,7 +27,8 @@ evaluate_data <- function(
   out_dir = getwd(),
   plots = TRUE,
   registry = instrument_registry(),
-  date = "date"
+  date = "date",
+  only_new = FALSE
 ) {
   if (is.null(data) || nrow(data) == 0) {
     return(list(status = "no_data", title = title, measurements = 0L))
@@ -41,20 +44,24 @@ evaluate_data <- function(
   scores <- score_instruments(data, id = id, date = "date", registry = registry)
 
   folder <- file.path(out_dir, gsub("[<>:\"/\\\\|?*]", "_", title))
-  dir.create(file.path(folder, "01-rohdaten"), recursive = TRUE, showWarnings = FALSE)
-  dir.create(file.path(folder, "02-abbildungen"), showWarnings = FALSE)
-
   files <- c(
     file.path(folder, "01-rohdaten", "rohdaten.csv"),
     file.path(folder, "01-rohdaten", "auswertung.csv")
   )
-  readr::write_excel_csv2(data, files[[1]])
-  readr::write_excel_csv2(scores, files[[2]])
+  if (only_new && .same_as_saved(list(data, scores), files)) {
+    return(list(status = "unchanged", title = title, measurements = nrow(data)))
+  }
+
+  dir.create(file.path(folder, "01-rohdaten"), recursive = TRUE, showWarnings = FALSE)
+  dir.create(file.path(folder, "02-abbildungen"), showWarnings = FALSE)
 
   figures <- character()
   if (plots && nrow(data) > 1 && nrow(scores) > 0) {
     figures <- .save_plots(scores, registry, file.path(folder, "02-abbildungen"))
   }
+  # written last: if a figure fails, the next `only_new` run tries again
+  readr::write_excel_csv2(data, files[[1]])
+  readr::write_excel_csv2(scores, files[[2]])
 
   list(
     status = "ok",
@@ -66,6 +73,17 @@ evaluate_data <- function(
     summary = .summarise_scores(scores, registry),
     files = I(c(files, figures))
   )
+}
+
+
+# Would writing these tables reproduce the files byte for byte?
+.same_as_saved <- function(tables, files) {
+  all(file.exists(files)) && all(mapply(\(table, file) {
+    new <- tempfile(fileext = ".csv")
+    on.exit(unlink(new))
+    readr::write_excel_csv2(table, new)
+    unname(tools::md5sum(new) == tools::md5sum(file))
+  }, tables, files))
 }
 
 

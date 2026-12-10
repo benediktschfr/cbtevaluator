@@ -87,6 +87,7 @@ Patients are surveys whose title looks like `Lastname, Firstname`. Question code
 ```r
 list_patients()
 evaluate_patient(survey_id = 123456, title = "Lastname, Firstname")
+list_participants(survey_id = 123456)               # who gets the e-mail, last invitation
 invite_patient(survey_id = 123456, first = FALSE)   # TRUE = first invitation
 ```
 
@@ -100,11 +101,12 @@ Sending an invitation sends real e-mail. Test with an address you control first.
 cbt                          start screen with menu
 cbt auswerten [name]         load, evaluate and plot one patient
 cbt auswerten --alle         all patients
+cbt auswerten --nur-neue     only patients with new answers
 cbt einladen [name]          send an invitation or reminder (asks for confirmation)
 cbt instrumente              list known instruments
 ```
 
-The name is part of `Lastname, Firstname`; case, umlauts and word order do not matter. If several patients match, you pick from a list you can filter by typing. `--ausgabe <folder>` sets where the patient folders are written, `--ja` skips the confirmation when inviting, `--erstmalig` marks a first invitation. The interface is in German.
+The name is part of `Lastname, Firstname`; case, umlauts and word order do not matter. If several patients match, you pick from a list you can filter by typing. `--nur-neue` compares with the files already in the output folder, so use the same folder every time. `--ausgabe <folder>` sets where the patient folders are written, `--ja` skips the confirmation when inviting, `--erstmalig` marks a first invitation. The interface is in German.
 
 ## Supported instruments
 

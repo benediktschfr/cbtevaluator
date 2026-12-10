@@ -10,7 +10,8 @@ evaluate_data(
   out_dir = getwd(),
   plots = TRUE,
   registry = instrument_registry(),
-  date = "date"
+  date = "date",
+  only_new = FALSE
 )
 }
 \arguments{
@@ -28,9 +29,12 @@ are reported as `"no_data"`.}
 
 \item{date}{Name of the column with the measurement date: a `Date`, a date
 time or text in the form `YYYY-MM-DD`.}
+
+\item{only_new}{Skip the person if data and scores are identical to the
+files already saved in `out_dir`? Nothing is written then.}
 }
 \value{
-A list: `status` (`"ok"` or `"no_data"`), `folder`, `measurements`,
+A list: `status` (`"ok"`, `"no_data"` or `"unchanged"`), `folder`, `measurements`,
   `instruments` (detection report), `unrecognised` (column prefixes no
   instrument claimed), `summary` (last and previous value per scale) and
   `files`.

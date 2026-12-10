@@ -23,3 +23,17 @@ test_that("evaluate_data refuses missing or ambiguous dates", {
 test_that("evaluate_data reports empty data", {
   expect_equal(evaluate_data(NULL, "x")$status, "no_data")
 })
+
+test_that("only_new skips unchanged data and picks up new measurements", {
+  data <- fake_items("gad7", 7, values = 0:3)
+  data$date <- as.Date("2026-01-01") + 30 * 0:2
+  out <- withr::local_tempdir()
+  run <- \(d) evaluate_data(d, "x", out_dir = out, only_new = TRUE)$status
+
+  expect_equal(run(data[1:2, ]), "ok")
+  expect_equal(run(data[1:2, ]), "unchanged")
+  expect_equal(run(data), "ok")
+
+  data$gad7_1[[1]] <- 3
+  expect_equal(run(data), "ok")
+})

@@ -62,7 +62,8 @@ evaluate_patient <- function(
   title,
   out_dir = getwd(),
   plots = TRUE,
-  registry = instrument_registry()
+  registry = instrument_registry(),
+  only_new = FALSE
 ) {
   data <- .with_session(\() .export_clean(survey_id))
   evaluate_data(
@@ -70,7 +71,8 @@ evaluate_patient <- function(
     title,
     out_dir = out_dir,
     plots = plots,
-    registry = registry
+    registry = registry,
+    only_new = only_new
   )
 }
 

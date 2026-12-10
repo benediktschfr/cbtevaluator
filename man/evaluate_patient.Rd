@@ -9,7 +9,8 @@ evaluate_patient(
   title,
   out_dir = getwd(),
   plots = TRUE,
-  registry = instrument_registry()
+  registry = instrument_registry(),
+  only_new = FALSE
 )
 }
 \arguments{
@@ -22,9 +23,12 @@ evaluate_patient(
 \item{plots}{Create figures (only with more than one measurement)?}
 
 \item{registry}{List of `cbt_instrument`.}
+
+\item{only_new}{Skip the person if data and scores are identical to the
+files already saved in `out_dir`? Nothing is written then.}
 }
 \value{
-A list: `status` (`"ok"` or `"no_data"`), `folder`, `measurements`,
+A list: `status` (`"ok"`, `"no_data"` or `"unchanged"`), `folder`, `measurements`,
   `instruments` (detection report), `unrecognised` (column prefixes no
   instrument claimed), `summary` (last and previous value per scale) and
   `files`.

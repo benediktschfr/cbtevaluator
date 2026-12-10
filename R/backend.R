@@ -1,6 +1,6 @@
 # Bump when requests or responses change in a way the frontend must know about;
 # the frontend (inst/cli/src/backend.js) checks it.
-.protocol <- 1L
+.protocol <- 2L
 
 #' Run the JSON backend for the command line frontend
 #'
@@ -105,7 +105,8 @@ serve <- function(input = file("stdin"), output = stdout()) {
     score_file = .method_score_file,
     patients = .method_patients,
     evaluate_patient = .method_evaluate_patient,
-    invite_patient = .method_invite_patient
+    invite_patient = .method_invite_patient,
+    participants = .method_participants
   )
 }
 
@@ -163,13 +164,19 @@ serve <- function(input = file("stdin"), output = stdout()) {
     survey_id = params$survey_id,
     title = params$title,
     out_dir = params$out_dir %||% getwd(),
-    plots = params$plots %||% TRUE
+    plots = params$plots %||% TRUE,
+    only_new = isTRUE(params$only_new)
   )
 }
 
 
 .method_invite_patient <- function(params) {
   list(status = invite_patient(params$survey_id, first = isTRUE(params$first)))
+}
+
+
+.method_participants <- function(params) {
+  .records(list_participants(params$survey_id))
 }
 
 

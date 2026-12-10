@@ -10,6 +10,9 @@ instrument_wai_sr <- function() {
       tasks = paste0("waisr_", c(1, 2, 10, 12)),
       goals = paste0("waisr_", c(4, 6, 8, 11))
     ),
-    plot = list(y_range = c(0, 20), hlines = c(4, 20))
+    plot = list(
+      hlines = c(4, 20),
+      scale_labels = c(bond = "Bindung", tasks = "Aufgaben", goals = "Ziele")
+    )
   )
 }

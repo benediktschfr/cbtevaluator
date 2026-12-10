@@ -39,6 +39,51 @@ instrument_ede_q <- function() {
       names(behaviour) <- paste0("item_", behaviour_items)
 
       c(means, list(global = global), behaviour)
-    }
+    },
+    plot = list(
+      fun = .plot_ede_q,
+      height = 20,
+      scale_labels = c(
+        restraint = "Gez\u00fcgeltes Essen",
+        eating_concern = "Essensbezogene Sorgen",
+        weight_concern = "Gewichtssorgen",
+        shape_concern = "Figursorgen",
+        global = "Gesamtwert",
+        item_13 = "H\u00e4ufigkeit viel Nahrung",
+        item_14 = "H\u00e4ufigkeit Essanf\u00e4lle",
+        item_15 = "Tage mit Essanf\u00e4llen",
+        item_16 = "H\u00e4ufigkeit Erbrechen",
+        item_17 = "H\u00e4ufigkeit Abf\u00fchrmittel",
+        item_18 = "H\u00e4ufigkeit Sport"
+      )
+    )
   )
+}
+
+
+# Subscales and global score together, core behaviours item by item
+.plot_ede_q <- function(scores, instrument) {
+  scores$name <- .scale_factor(instrument, scores$scale)
+  behaviour <- grepl("^item_", scores$scale)
+
+  top <- ggplot2::ggplot(
+    scores[!behaviour, ],
+    ggplot2::aes(date, score, colour = name)
+  ) +
+    ggplot2::geom_line() +
+    ggplot2::geom_point() +
+    ggplot2::scale_x_date(labels = scales::label_date_short()) +
+    ggplot2::expand_limits(y = c(0, 6)) +
+    ggplot2::labs(x = NULL, y = "Mittelwert", colour = NULL)
+
+  bottom <- ggplot2::ggplot(scores[behaviour, ], ggplot2::aes(date, score)) +
+    ggplot2::geom_line() +
+    ggplot2::geom_point() +
+    ggplot2::scale_x_date(labels = scales::label_date_short()) +
+    ggplot2::expand_limits(y = 0) +
+    ggplot2::facet_wrap(~name, ncol = 2) +
+    ggplot2::labs(x = "Datum", y = "H\u00e4ufigkeit")
+
+  patchwork::wrap_plots(top, bottom, ncol = 1, heights = c(2, 3)) +
+    patchwork::plot_annotation(title = instrument$label)
 }

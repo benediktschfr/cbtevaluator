@@ -4,6 +4,7 @@
 * EDE-Q: scoring follows the German manual (missing-value rules, global score as mean of the four subscale means). The old `lime_eval_ede_q()` had a wrong Restraint item set.
 * All 18 instruments are available in the new engine (ASRS, PSWQ-d, BAI, BDI-II, BDI-V, BSL-23, EDE-Q, GAD-7, IES-R, LSAS, MK-HAI, MoM-AI, MoM-DI, OCI-R, Therapieerfolg, WAI-SR, WHO-5, WI-d); a test checks that the 14 that existed before give the same numbers as the old `lime_eval_*()`. New: ASRS (screener) and PSWQ-d (with reverse scoring).
 * New terminal frontend `cbt` (Node.js >= 20 plus an R backend via `serve()`): `cbt auswerten [name]`, `cbt einladen [name]`, start screen with menu. Run `install_cbt()` once after installing or updating the package; it checks for Node.js and explains how to get it if missing. `install_cbtevaluator_cli()` (Rapp) is superseded but still available.
+* Figures show the full possible score range of each scale (derived from item count and response values), use German scale names, and have their own layouts for the EDE-Q and Therapieerfolg.
 
 # cbtevaluator (development version)
 

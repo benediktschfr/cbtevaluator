@@ -10,7 +10,6 @@ instrument_pswq_d <- function() {
     score = score_sum(
       reverse = paste0("pswqd_", c(1, 3, 8, 10, 11)),
       range = c(1, 5)
-    ),
-    plot = list(y_range = c(16, 80))
+    )
   )
 }

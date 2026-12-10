@@ -52,8 +52,14 @@ are not needed).}
 \item{coerce}{Optional function turning a raw column into numbers. The
 default is `as.numeric()`; the BDI-II needs to read codes like `1a`.}
 
-\item{plot}{Optional list with plotting hints: `y_range` (axis range to
-include) and `hlines` (reference lines).}
+\item{plot}{Optional list with plotting hints:
+* `y_range`: axis range to show, `c(lowest, highest)` for all scales or a
+  named list with one such vector per scale. With [score_sum()] and
+  [score_subscales()] it is derived from `values` and the number of items.
+* `hlines`: reference lines.
+* `scale_labels`: named character vector with the display name per scale.
+* `fun`: function `(scores, instrument)` returning a custom figure
+  instead of the generic one; `height` sets its height in cm.}
 }
 \value{
 An object of class `cbt_instrument`.

@@ -28,8 +28,14 @@
 #'   are not needed).
 #' @param coerce Optional function turning a raw column into numbers. The
 #'   default is `as.numeric()`; the BDI-II needs to read codes like `1a`.
-#' @param plot Optional list with plotting hints: `y_range` (axis range to
-#'   include) and `hlines` (reference lines).
+#' @param plot Optional list with plotting hints:
+#'   * `y_range`: axis range to show, `c(lowest, highest)` for all scales or a
+#'     named list with one such vector per scale. With [score_sum()] and
+#'     [score_subscales()] it is derived from `values` and the number of items.
+#'   * `hlines`: reference lines.
+#'   * `scale_labels`: named character vector with the display name per scale.
+#'   * `fun`: function `(scores, instrument)` returning a custom figure
+#'     instead of the generic one; `height` sets its height in cm.
 #' @param score Function taking a data frame of numeric items (named with the
 #'   canonical item names) and returning a named list of numeric vectors, one
 #'   per scale. See [score_sum()] and [score_subscales()].
@@ -65,7 +71,7 @@ new_instrument <- function(
     is.logical(block), length(block) == 1
   )
 
-  structure(
+  instrument <- structure(
     list(
       id = id,
       label = label,
@@ -81,6 +87,13 @@ new_instrument <- function(
     ),
     class = "cbt_instrument"
   )
+
+  # possible score range per scale, if the scoring helper can tell
+  ranges <- attr(score, "ranges")
+  if (is.null(plot$y_range) && !is.null(ranges) && !is.null(values)) {
+    instrument$plot$y_range <- ranges(values, .instrument_items(instrument))
+  }
+  instrument
 }
 
 
@@ -133,12 +146,17 @@ score_sum <- function(multiplier = 1, reverse = NULL, range = NULL) {
   force(multiplier)
   stopifnot(is.null(reverse) || length(range) == 2)
 
-  function(items) {
-    if (!is.null(reverse)) {
-      items[reverse] <- sum(range) - items[reverse]
+  structure(
+    function(items) {
+      if (!is.null(reverse)) {
+        items[reverse] <- sum(range) - items[reverse]
+      }
+      list(total = rowSums(items) * multiplier)
+    },
+    ranges = function(values, items) {
+      list(total = range(values) * length(items) * multiplier)
     }
-    list(total = rowSums(items) * multiplier)
-  }
+  )
 }
 
 
@@ -167,15 +185,24 @@ score_subscales <- function(
   force(max_missing)
   force(total)
 
-  function(items) {
-    out <- lapply(subscales, \(cols) {
-      .score_rows(items[cols], fun = fun, max_missing = max_missing)
-    })
-    if (total) {
-      out$total <- .score_rows(items, fun = fun, max_missing = max_missing)
+  structure(
+    function(items) {
+      out <- lapply(subscales, \(cols) {
+        .score_rows(items[cols], fun = fun, max_missing = max_missing)
+      })
+      if (total) {
+        out$total <- .score_rows(items, fun = fun, max_missing = max_missing)
+      }
+      out
+    },
+    ranges = function(values, items) {
+      sizes <- lengths(subscales)
+      if (total) {
+        sizes <- c(sizes, total = length(items))
+      }
+      lapply(sizes, \(n) range(values) * if (fun == "sum") n else 1)
     }
-    out
-  }
+  )
 }
 
 

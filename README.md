@@ -201,17 +201,17 @@ The `cbt` program uses the instruments built into the package, so an instrument 
 
 ### Plots
 
-Every instrument gets a generic figure: a line with points over time, one panel per scale. The `plot` argument of `new_instrument()` adjusts it:
+Every instrument gets a generic figure: a line with points over time, one panel per scale, each showing the full possible score range. With `score_sum()` and `score_subscales()` the range follows from `values` and the number of items; instruments with their own scoring function declare `y_range`. The `plot` argument of `new_instrument()` adjusts the figure:
 
 ```r
 plot = list(
-  y_range = c(0, 21),                         # axis range to include
+  y_range = c(0, 21),                         # only needed for custom scoring
   hlines = c(5, 10, 15),                      # dashed reference lines (cut-offs)
   scale_labels = c(total = "Gesamtwert")      # panel titles
 )
 ```
 
-A hook for fully custom plot functions per instrument does not exist yet. Until it does, draw them yourself from the long score table, as shown under "Custom plots from the scores". The older functions `lime_plot_*()` remain available for the instruments they were written for.
+For a layout of its own, set `fun` to a function `(scores, instrument)` that returns a ggplot or patchwork object, and `height` (cm) if it needs more room. `scores` is the long score table of that instrument. See `R/inst-edeq.R` and `R/inst-therapieerfolg.R`.
 
 ### Add a command to `cbt`
 

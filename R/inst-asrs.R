@@ -22,6 +22,10 @@ instrument_asrs <- function() {
       )
       list(screener = rowSums(marks))
     },
-    plot = list(y_range = c(0, 6), hlines = 4)
+    plot = list(
+      y_range = c(0, 6),
+      hlines = 4,
+      scale_labels = c(screener = "Screener (Teil A)")
+    )
   )
 }

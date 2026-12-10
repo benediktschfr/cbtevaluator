@@ -10,6 +10,11 @@ instrument_ies_r <- function() {
       intrusion = paste0("iesr_", c(1, 3, 6, 9, 14, 16, 20)),
       vermeidung = paste0("iesr_", c(5, 7, 8, 11, 12, 13, 17, 22)),
       hyperarousal = paste0("iesr_", c(2, 4, 10, 15, 18, 19, 21))
-    )
+    ),
+    plot = list(scale_labels = c(
+      intrusion = "Intrusion",
+      vermeidung = "Vermeidung",
+      hyperarousal = "Hyperarousal"
+    ))
   )
 }

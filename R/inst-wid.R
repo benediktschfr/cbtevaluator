@@ -5,7 +5,6 @@ instrument_wi_d <- function() {
     prefix = "wid",
     dims = 14,
     values = 0:1,
-    score = score_sum(),
-    plot = list(y_range = c(0, 14))
+    score = score_sum()
   )
 }

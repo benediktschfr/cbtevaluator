@@ -135,47 +135,6 @@ evaluate_patient <- function(
 }
 
 
-.save_plots <- function(scores, registry, dir) {
-  if (!isTRUE(.state$themed) && requireNamespace("benelib", quietly = TRUE)) {
-    try(benelib::use_carto_theme(), silent = TRUE)
-    .state$themed <- TRUE
-  }
-
-  vapply(split(scores, scores$instrument), \(d) {
-    file <- file.path(dir, paste0(d$instrument[[1]], ".png"))
-    spec <- registry[[d$instrument[[1]]]]$plot
-    # keep the order in which the instrument defines its scales
-    d$scale <- factor(d$scale, levels = unique(d$scale))
-    hlines <- if (!is.null(spec$hlines)) {
-      ggplot2::geom_hline(yintercept = spec$hlines, linetype = "dashed")
-    }
-    plot <- ggplot2::ggplot(d, ggplot2::aes(date, score)) +
-      hlines +
-      ggplot2::geom_line() +
-      ggplot2::geom_point() +
-      ggplot2::expand_limits(y = spec$y_range %||% 0) +
-      ggplot2::scale_x_date(labels = scales::label_date_short()) +
-      ggplot2::facet_wrap(
-        ~scale,
-        scales = "free_y",
-        labeller = ggplot2::as_labeller(\(x) {
-          vapply(x, \(s) .scale_label(registry[[d$instrument[[1]]]], s), character(1))
-        })
-      ) +
-      ggplot2::labs(
-        x = "Datum",
-        y = "Wert",
-        title = registry[[d$instrument[[1]]]]$label
-      )
-    # thematic warns about already registered fonts, harmless
-    suppressWarnings(
-      ggplot2::ggsave(file, plot, width = 18, height = 10, units = "cm", dpi = 300)
-    )
-    file
-  }, character(1), USE.NAMES = FALSE)
-}
-
-
 #' Send an invitation or reminder
 #'
 #' @param survey_id LimeSurvey survey ID of the patient.
@@ -201,11 +160,4 @@ invite_patient <- function(survey_id, first = FALSE) {
     }
     invisible(status)
   })
-}
-
-
-# Display name of a scale: from the instrument spec, else the id with spaces
-.scale_label <- function(instrument, scale) {
-  label <- instrument$plot$scale_labels[scale]
-  if (is.null(label) || is.na(label)) gsub("_", " ", scale) else unname(label)
 }

@@ -78,3 +78,16 @@ test_that("every instrument produces a figure", {
   expect_setequal(sub("\\.png$", "", figures), names(registry))
   expect_length(result$unrecognised, 0)
 })
+
+test_that("score ranges follow from item count and response values", {
+  registry <- instrument_registry()
+  range_of <- \(id, scale = "total") registry[[id]]$plot$y_range[[scale]]
+
+  expect_equal(range_of("gad_7"), c(0, 21))
+  expect_equal(range_of("who_5"), c(0, 100))
+  expect_equal(range_of("pswq_d"), c(16, 80))
+  expect_equal(range_of("lsas", "avoidance"), c(0, 72))
+  expect_equal(range_of("lsas"), c(0, 144))
+  expect_equal(range_of("ies_r", "intrusion"), c(0, 35))
+  expect_equal(range_of("wai_sr", "bond"), c(4, 20))
+})

@@ -5,7 +5,6 @@ instrument_mk_hai <- function() {
     prefix = "mkhai",
     dims = 14,
     values = 0:4,
-    score = score_sum(),
-    plot = list(y_range = c(0, 56))
+    score = score_sum()
   )
 }

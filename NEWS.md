@@ -9,6 +9,7 @@
 * New `evaluate_data()`: scores, files and figures for data from any source; `evaluate_patient()` now only downloads and calls it.
 * `cbt einladen` shows recipient, address and the date of the last invitation or reminder before sending; new `list_participants()`. Run `install_cbt()` again after updating.
 * `cbt auswerten --nur-neue` (and a menu entry) only re-evaluates patients whose answers or scores changed.
+* Own ggplot2 theme `theme_cbt()` / `use_cbt_theme()` (bundled Rubik font, Chatsworth inspired colours) used for all figures; the `benelib` theme is no longer used. Needs ggplot2 4.0.0 or newer.
 
 # cbtevaluator (development version)
 

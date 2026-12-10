@@ -1,15 +1,13 @@
 # One figure per instrument, written as PNG
 .save_plots <- function(scores, registry, dir) {
-  if (!isTRUE(.state$themed) && requireNamespace("benelib", quietly = TRUE)) {
-    try(benelib::use_carto_theme(), silent = TRUE)
-    .state$themed <- TRUE
-  }
+  # the theme applies while writing only, the user's own stays untouched
+  old <- ggplot2::set_theme(theme_cbt())
+  on.exit(ggplot2::set_theme(old))
 
   vapply(split(scores, scores$instrument), \(d) {
     instrument <- registry[[d$instrument[[1]]]]
     file <- file.path(dir, paste0(d$instrument[[1]], ".png"))
     fun <- instrument$plot$fun %||% .plot_scales
-    # thematic warns about already registered fonts, harmless
     suppressWarnings(
       ggplot2::ggsave(
         file,

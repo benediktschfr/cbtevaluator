@@ -125,7 +125,7 @@ switch(
             )
 
         # 3. Auswerten & Plotten
-        benelib::use_carto_theme()
+        cbtevaluator::use_cbt_theme()
 
         evaluated_data <- downloaded_data |>
             filter(data_available) |>

@@ -194,6 +194,8 @@ The `cbt` program uses the instruments built into the package, so an instrument 
 
 ### Plots
 
+Figures use the package theme. `use_cbt_theme()` applies it to your own ggplot2 plots too, `theme_cbt()` adds it to a single plot.
+
 Every instrument gets a generic figure: a line with points over time, one panel per scale, each showing the full possible score range. With `score_sum()` and `score_subscales()` the range follows from `values` and the number of items; instruments with their own scoring function declare `y_range`. The `plot` argument of `new_instrument()` adjusts the figure:
 
 ```r

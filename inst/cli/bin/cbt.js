@@ -199,7 +199,8 @@ async function showInstruments() {
       { title: 'Kürzel', get: (a) => a.id },
       { title: 'Name', get: (a) => truncate(a.label, 30) },
       { title: 'Items', get: (a) => a.items, right: true },
-      { title: 'Spaltenpräfix', get: (a) => [].concat(a.prefix).join(', ') || '(einzeln)' },
+      // the canonical prefix; accepted variants are listed in the instrument files
+      { title: 'Spaltenpräfix', get: (a) => [].concat(a.prefix)[0] || '(einzeln)' },
     ]),
     'Bekannte Instrumente',
   );

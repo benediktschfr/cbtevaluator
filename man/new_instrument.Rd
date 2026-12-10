@@ -15,7 +15,8 @@ new_instrument(
   block = FALSE,
   items = NULL,
   coerce = NULL,
-  plot = list()
+  plot = list(),
+  category = "Sonstiges"
 )
 }
 \arguments{
@@ -60,6 +61,8 @@ default is `as.numeric()`; the BDI-II needs to read codes like `1a`.}
 * `scale_labels`: named character vector with the display name per scale.
 * `fun`: function `(scores, instrument)` returning a custom figure
   instead of the generic one; `height` sets its height in cm.}
+
+\item{category}{String, area used to group instruments in the overview.}
 }
 \value{
 An object of class `cbt_instrument`.

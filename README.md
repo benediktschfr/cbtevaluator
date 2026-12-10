@@ -100,26 +100,7 @@ The name is part of `Lastname, Firstname`; case, umlauts and word order do not m
 
 ## Supported instruments
 
-| Id | Instrument | Items | Scales |
-|---|---|---|---|
-| `asrs` | ASRS v1.1 symptom checklist | 18 | `screener` (Part A, items 1-6, count of marks in shaded answers; 4 or more is positive) |
-| `bai` | Beck Anxiety Inventory | 21 | `total` |
-| `bdi_ii` | Beck Depression Inventory II | 21 | `total` |
-| `bdi_v` | Beck Depression Inventory V | 20 | `total` |
-| `bsl_23` | Borderline Symptom List 23 | 23 | `total` |
-| `ede_q` | Eating Disorder Examination Questionnaire | 28 | four subscale means, `global`, items 13-18 on item level |
-| `gad_7` | GAD-7 | 7 | `total` |
-| `ies_r` | Impact of Event Scale Revised | 22 | `intrusion`, `vermeidung`, `hyperarousal` |
-| `lsas` | Liebowitz Social Anxiety Scale | 48 | `fear_anxiety`, `avoidance`, `total` |
-| `mk_hai` | Health Anxiety Inventory (MK-HAI) | 14 | `total` |
-| `mom_ai` | Mind over Mood Anxiety Inventory | 24 | `total` |
-| `mom_di` | Mind over Mood Depression Inventory | 19 | `total` |
-| `oci_r` | Obsessive-Compulsive Inventory Revised | 18 | `total` |
-| `pswq_d` | Penn State Worry Questionnaire (German) | 16 | `total` (5 items reverse-scored) |
-| `therapieerfolg` | Therapy success and distress, four single questions | 4 | reported as they are |
-| `wai_sr` | Working Alliance Inventory, short revised | 12 | `bond`, `tasks`, `goals` |
-| `who_5` | WHO-5 Well-Being Index | 5 | `total` (0-100) |
-| `wi_d` | Whiteley Index, German | 14 | `total` |
+44 questionnaires for depression, anxiety, OCD and trauma, general symptoms and functioning, personality and transdiagnostic constructs, eating, substance use, sleep, ADHD and therapy process. **[INSTRUMENTS.md](INSTRUMENTS.md) lists all of them** with item count, answer values, scales and expected column names. In R, `names(instrument_registry())` gives the ids.
 
 Scoring rules (missing-value handling, reverse items, answer codes) are documented in the instrument's file under `R/inst-<id>.R`. Check them against the manual of the version you use before relying on them clinically.
 
@@ -136,6 +117,7 @@ instrument_ews <- function() {
   new_instrument(
     id = "ews",
     label = "Example Worry Scale",
+    category = "Angst",
     prefix = "ews",                 # columns ews_1 ... ews_5
     dims = 5,                       # number of items
     values = 0:3,                   # valid answers, NULL skips the check
@@ -146,12 +128,13 @@ instrument_ews <- function() {
 ```
 
 2. Run `devtools::test()`. The generic tests check that every registered instrument is detected as itself and is not mistaken for another one, and that a figure can be drawn for it.
-3. Add a line to `NEWS.md`.
+3. Regenerate `INSTRUMENTS.md` (command at the top of `R/overview.R`) and add a line to `NEWS.md`.
 
 What the declaration can express:
 
 | Argument | Purpose |
 |---|---|
+| `category` | area under which the instrument appears in `INSTRUMENTS.md` |
 | `prefix` | one or more accepted column prefixes (`c("gad7", "gad_7")`); the first is canonical |
 | `dims` | items per index: `7` for `x_1 ... x_7`, `c(24, 2)` for `x_1_1 ... x_24_2` |
 | `values` | valid answers; data outside this set is not mistaken for the instrument |

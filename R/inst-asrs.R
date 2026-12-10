@@ -8,6 +8,7 @@ instrument_asrs <- function() {
   new_instrument(
     id = "asrs",
     label = "ASRS v1.1 (Screener)",
+    category = "Schlaf und ADHS",
     prefix = "asrs",
     dims = 18,
     values = 0:4,

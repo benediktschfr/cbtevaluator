@@ -4,6 +4,7 @@ instrument_pswq_d <- function() {
   new_instrument(
     id = "pswq_d",
     label = "Penn State Worry Questionnaire",
+    category = "Angst",
     prefix = "pswqd",
     dims = 16,
     values = 1:5,

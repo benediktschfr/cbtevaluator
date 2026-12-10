@@ -6,3 +6,4 @@
 ^inst/cli/node_modules$
 ^Rplots\.pdf$
 ^tests/testthat/Rplots\.pdf$
+^INSTRUMENTS\.md$

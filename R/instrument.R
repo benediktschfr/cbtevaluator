@@ -10,6 +10,7 @@
 #'
 #' @param id String, unique identifier, e.g. `"gad_7"`.
 #' @param label String, human readable name.
+#' @param category String, area used to group instruments in the overview.
 #' @param prefix Character vector of accepted column prefixes (lower case,
 #'   letters, digits and `_` only). The first one is the canonical prefix.
 #' @param dims Integer vector, number of items per index. `7` means items
@@ -53,7 +54,8 @@ new_instrument <- function(
   block = FALSE,
   items = NULL,
   coerce = NULL,
-  plot = list()
+  plot = list(),
+  category = "Sonstiges"
 ) {
   stopifnot(
     is.character(id), length(id) == 1,
@@ -65,6 +67,7 @@ new_instrument <- function(
         all(dims >= 1)),
     is.null(coerce) || is.function(coerce),
     is.list(plot),
+    is.character(category), length(category) == 1,
     is.null(values) || is.numeric(values),
     is.function(score),
     is.null(value_items) || is.character(value_items),
@@ -75,6 +78,7 @@ new_instrument <- function(
     list(
       id = id,
       label = label,
+      category = category,
       prefix = prefix,
       dims = if (!is.null(dims)) as.integer(dims),
       values = values,

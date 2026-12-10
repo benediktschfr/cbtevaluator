@@ -18,6 +18,7 @@ instrument_ede_q <- function() {
   new_instrument(
     id = "ede_q",
     label = "Eating Disorder Examination-Questionnaire",
+    category = "Essen",
     prefix = "edeq",
     dims = 28,
     values = 0:6,

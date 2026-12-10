@@ -2,6 +2,7 @@ instrument_wai_sr <- function() {
   new_instrument(
     id = "wai_sr",
     label = "Working Alliance Inventory - Short Revised",
+    category = "Therapieverlauf",
     prefix = "waisr",
     dims = 12,
     values = 1:5,

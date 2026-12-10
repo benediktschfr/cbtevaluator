@@ -3,6 +3,7 @@ instrument_therapieerfolg <- function() {
   new_instrument(
     id = "therapieerfolg",
     label = "Therapieerfolg",
+    category = "Therapieverlauf",
     items = c(
       "therapieerfolg_1",
       "arbeitausbildung_1",

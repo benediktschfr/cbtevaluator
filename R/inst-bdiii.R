@@ -4,6 +4,7 @@ instrument_bdi_ii <- function() {
   new_instrument(
     id = "bdi_ii",
     label = "Beck Depression Inventory - II",
+    category = "Depression",
     prefix = "bdi",
     dims = 21,
     values = 0:3,

@@ -3,6 +3,7 @@ instrument_ies_r <- function() {
   new_instrument(
     id = "ies_r",
     label = "Impact of Event Scale - Revised",
+    category = "Zwang und Trauma",
     prefix = "iesr",
     dims = 22,
     values = c(0, 1, 3, 5),

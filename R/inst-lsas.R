@@ -2,6 +2,7 @@ instrument_lsas <- function() {
   new_instrument(
     id = "lsas",
     label = "Liebowitz Social Anxiety Scale",
+    category = "Angst",
     prefix = "lsas",
     dims = c(24, 2),
     values = 0:3,

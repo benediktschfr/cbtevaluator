@@ -69,5 +69,7 @@ globalVariables(unique(c(
   "lsas_fear_anxiety",
   "lsas_avoidance",
   "lsas_total",
-  "mkhai_total"
+  "mkhai_total",
+  "date",
+  "scale"
 )))

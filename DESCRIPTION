@@ -1,18 +1,22 @@
 Package: cbtevaluator
 Type: Package
-Title: What the Package Does (Title Case)
+Title: Evaluate Patient Questionnaires in Cognitive Behavioral Therapy
 Version: 2.2.0.9000
 Authors@R: 
     person("Benedikt", "Claus", , "b.claus@psychotherapie-dortmund.com", 
     role = c("aut", "cre"),
     comment = c(ORCID = "0000-0001-9501-0954"))
-Description: Evaluate cognitive behavior therapy.
+Description: Recognises psychometric instruments in questionnaire data by their item
+    column names, scores them, and plots symptom courses over time. Includes a
+    LimeSurvey workflow (download, evaluate, invite) and a terminal interface
+    for routine care. New instruments are added by declaring them in one file.
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
-RoxygenNote: 7.3.3
+Config/testthat/edition: 3
 Depends:
     R (>= 4.1.0)
+SystemRequirements: Node.js (>= 20), only for the 'cbt' command line tool (see install_cbt())
 Imports: 
     base64enc,
     cli,
@@ -21,6 +25,7 @@ Imports:
     ggplot2,
     httr2,
     janitor,
+    jsonlite,
     lubridate,
     patchwork,
     purrr,
@@ -34,4 +39,7 @@ Imports:
 Suggests: 
     fs,
     showtext,
+    testthat (>= 3.0.0),
+    withr,
     usethis
+Config/roxygen2/version: 8.1.2

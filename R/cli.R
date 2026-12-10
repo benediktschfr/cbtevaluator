@@ -1,4 +1,4 @@
-#' Installiere cbtevaluator CLI-Anwendungen
+#' Installiere cbtevaluator CLI-Anwendungen (aelteres Rapp-Interface)
 #'
 #' @inheritDotParams Rapp::install_pkg_cli_apps -package -lib.loc
 #' @export

@@ -1,3 +1,8 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^LICENSE\.md$
+^PLAN\.md$
+^\.claude$
+^inst/cli/node_modules$
+^Rplots\.pdf$
+^tests/testthat/Rplots\.pdf$

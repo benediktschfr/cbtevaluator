@@ -17,21 +17,21 @@ Items must be named `momai_<item-number>`. Calculated is the total sum score
 in variable `momai_total`
 }
 \seealso{
-Other evaluators: 
-\code{\link{lime_eval_bai}()},
-\code{\link{lime_eval_bdi_ii}()},
-\code{\link{lime_eval_bdi_v}()},
-\code{\link{lime_eval_bsl_23}()},
-\code{\link{lime_eval_ede_q}()},
-\code{\link{lime_eval_gad_7}()},
-\code{\link{lime_eval_ies_r}()},
-\code{\link{lime_eval_lsas}()},
-\code{\link{lime_eval_mk_hai}()},
-\code{\link{lime_eval_mom_di}()},
-\code{\link{lime_eval_oci_r}()},
-\code{\link{lime_eval_therapieerfolg}()},
-\code{\link{lime_eval_wai_sr}()},
-\code{\link{lime_eval_who_5}()},
-\code{\link{lime_eval_wi_d}()}
+Other evaluators:
+\code{\link[=lime_eval_bai]{lime_eval_bai()}},
+\code{\link[=lime_eval_bdi_ii]{lime_eval_bdi_ii()}},
+\code{\link[=lime_eval_bdi_v]{lime_eval_bdi_v()}},
+\code{\link[=lime_eval_bsl_23]{lime_eval_bsl_23()}},
+\code{\link[=lime_eval_ede_q]{lime_eval_ede_q()}},
+\code{\link[=lime_eval_gad_7]{lime_eval_gad_7()}},
+\code{\link[=lime_eval_ies_r]{lime_eval_ies_r()}},
+\code{\link[=lime_eval_lsas]{lime_eval_lsas()}},
+\code{\link[=lime_eval_mk_hai]{lime_eval_mk_hai()}},
+\code{\link[=lime_eval_mom_di]{lime_eval_mom_di()}},
+\code{\link[=lime_eval_oci_r]{lime_eval_oci_r()}},
+\code{\link[=lime_eval_therapieerfolg]{lime_eval_therapieerfolg()}},
+\code{\link[=lime_eval_wai_sr]{lime_eval_wai_sr()}},
+\code{\link[=lime_eval_who_5]{lime_eval_who_5()}},
+\code{\link[=lime_eval_wi_d]{lime_eval_wi_d()}}
 }
 \concept{evaluators}

@@ -18,21 +18,21 @@ A `ggplot2` object
 The data supplied must contain the column `bdi_ii_total`.
 }
 \seealso{
-Other plotters: 
-\code{\link{lime_plot_bai}()},
-\code{\link{lime_plot_bdi_v}()},
-\code{\link{lime_plot_bsl_23}()},
-\code{\link{lime_plot_ede_q}()},
-\code{\link{lime_plot_gad_7}()},
-\code{\link{lime_plot_ies_r}()},
-\code{\link{lime_plot_lsas}()},
-\code{\link{lime_plot_mk_hai}()},
-\code{\link{lime_plot_mom_ai}()},
-\code{\link{lime_plot_mom_di}()},
-\code{\link{lime_plot_oci_r}()},
-\code{\link{lime_plot_therapieerfolg}()},
-\code{\link{lime_plot_wai_sr}()},
-\code{\link{lime_plot_who_5}()},
-\code{\link{lime_plot_wi_d}()}
+Other plotters:
+\code{\link[=lime_plot_bai]{lime_plot_bai()}},
+\code{\link[=lime_plot_bdi_v]{lime_plot_bdi_v()}},
+\code{\link[=lime_plot_bsl_23]{lime_plot_bsl_23()}},
+\code{\link[=lime_plot_ede_q]{lime_plot_ede_q()}},
+\code{\link[=lime_plot_gad_7]{lime_plot_gad_7()}},
+\code{\link[=lime_plot_ies_r]{lime_plot_ies_r()}},
+\code{\link[=lime_plot_lsas]{lime_plot_lsas()}},
+\code{\link[=lime_plot_mk_hai]{lime_plot_mk_hai()}},
+\code{\link[=lime_plot_mom_ai]{lime_plot_mom_ai()}},
+\code{\link[=lime_plot_mom_di]{lime_plot_mom_di()}},
+\code{\link[=lime_plot_oci_r]{lime_plot_oci_r()}},
+\code{\link[=lime_plot_therapieerfolg]{lime_plot_therapieerfolg()}},
+\code{\link[=lime_plot_wai_sr]{lime_plot_wai_sr()}},
+\code{\link[=lime_plot_who_5]{lime_plot_who_5()}},
+\code{\link[=lime_plot_wi_d]{lime_plot_wi_d()}}
 }
 \concept{plotters}

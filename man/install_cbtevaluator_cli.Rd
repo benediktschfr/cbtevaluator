@@ -2,7 +2,7 @@
 % Please edit documentation in R/cli.R
 \name{install_cbtevaluator_cli}
 \alias{install_cbtevaluator_cli}
-\title{Installiere cbtevaluator CLI-Anwendungen}
+\title{Installiere cbtevaluator CLI-Anwendungen (aelteres Rapp-Interface)}
 \usage{
 install_cbtevaluator_cli(...)
 }
@@ -17,5 +17,5 @@ default) prompts interactively and otherwise skips.}
   }}
 }
 \description{
-Installiere cbtevaluator CLI-Anwendungen
+Installiere cbtevaluator CLI-Anwendungen (aelteres Rapp-Interface)
 }

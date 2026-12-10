@@ -32,7 +32,7 @@ lime_export_results <- function(survey_id, completion_status = "complete") {
             show_col_types = FALSE,
             locale = readr::locale(decimal_mark = ",", grouping_mark = ".")
         ) |>
-        dplyr::select(-c(lastpage, startlanguage, seed, startdate, datestamp, token)) |>
+        dplyr::select(-dplyr::any_of(c("lastpage", "startlanguage", "seed", "startdate", "datestamp", "token"))) |>
         dplyr::rename(date = submitdate) |>
         dplyr::mutate(date = lubridate::as_date(date)) |>
         dplyr::arrange(date)

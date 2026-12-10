@@ -1,0 +1,12 @@
+{
+  "name": "cbt-cli",
+  "version": "0.1.0",
+  "description": "Terminal frontend for cbtevaluator",
+  "type": "module",
+  "bin": { "cbt": "bin/cbt.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "picocolors": "^1.1.1"
+  }
+}
